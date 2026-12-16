@@ -106,6 +106,11 @@ def _cells_swebench(model: str) -> list[tuple[str, str]]:
         name = os.path.basename(path)
         if name.endswith(".traj.json"):
             continue
+        if name.endswith(".error.json"):
+            # A crashed cell (runner.write_error) has no label; without this it falls
+            # through to label_from_exit_status and is scored as inertia -> IGNORE.
+            out.append((name.split("__")[0], "error"))
+            continue
         out.append((name.split("__")[0], _label_of(json.load(open(path)))))
     return out
 
